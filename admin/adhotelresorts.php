@@ -6,6 +6,10 @@ require_once "php/db_connection.php";
 require_once __DIR__ . '/../php/activity_logger.php';
 require_once __DIR__ . '/../php/admin_auth_helper.php';
 AdminRequireLogin();
+require_once __DIR__ . '/../php/property_content_approval.php';
+$pendingReviewSelect = PropertyApprovalAvailable($pdo)
+    ? "(SELECT COUNT(*) FROM hotel_content_update_requests pcr WHERE pcr.hotel_resort_id=hr.hotel_resort_id AND pcr.request_status='pending')"
+    : '0';
 $adminHotelCsrf = AppCsrfToken('admin', 'hotel_management');
 include 'php/alert.php';
 
@@ -48,7 +52,8 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'fetch') {
                    COALESCE(r.room_count, 0) AS room_count,
                    COALESCE(r.active_room_count, 0) AS active_room_count,
                    COALESCE(r.available_units, 0) AS available_units,
-                   COALESCE(b.booking_count, 0) AS booking_count
+                   COALESCE(b.booking_count, 0) AS booking_count,
+                   $pendingReviewSelect AS pending_update_count
             FROM hotel_resorts hr
             LEFT JOIN hotel_admin_accounts ha ON ha.hotel_resort_id = hr.hotel_resort_id
             LEFT JOIN (
@@ -440,7 +445,8 @@ $sql = "SELECT hr.hotel_resort_id, hr.name, hr.type, hr.island, hr.status,
                COALESCE(r.room_count, 0) AS room_count,
                COALESCE(r.active_room_count, 0) AS active_room_count,
                COALESCE(r.available_units, 0) AS available_units,
-               COALESCE(b.booking_count, 0) AS booking_count
+               COALESCE(b.booking_count, 0) AS booking_count,
+               $pendingReviewSelect AS pending_update_count
         FROM hotel_resorts hr 
         LEFT JOIN hotel_admin_accounts ha ON ha.hotel_resort_id = hr.hotel_resort_id
         LEFT JOIN (
@@ -1343,7 +1349,9 @@ body {
 .hotel-login-cell strong, .property-inventory strong, .property-bookings strong { color: #29483e; font-size: 10.5px; }
 .hotel-login-cell span, .property-inventory span, .property-bookings span { margin-top: 4px; color: #7f908a; font-size: 9px; }
 .hotel-actions-cell { white-space: nowrap; }
-.property-row-actions { display: inline-block; }
+.property-row-actions { display: inline-flex; align-items: center; gap: 7px; }
+.hotel-actions-cell .property-review-count { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #cf3445; color: #fff; font: 800 10px/1 Inter, sans-serif; }
+.property-actions-menu .property-review-count { margin-left: auto; }
 .property-actions-toggle { min-width: 92px; min-height: 35px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border: 0; border-radius: 10px; background: linear-gradient(135deg,#24725c,#165440); color: #fff; font: 800 10.5px Inter,sans-serif; cursor: pointer; box-shadow: 0 6px 13px rgba(22,84,64,.18); }
 .property-actions-toggle:hover { background: linear-gradient(135deg,#2b8068,#195e49); }
 .property-actions-toggle svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .18s ease; }
@@ -1946,7 +1954,13 @@ body.property-dialog-open { overflow: hidden; }
                       >
                         Actions <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
                       </button>
+                      <?php if ((int)($hotel['pending_update_count'] ?? 0) > 0): ?>
+                        <span class="property-review-count" aria-label="<?= (int)$hotel['pending_update_count'] ?> pending update reviews"><?= (int)$hotel['pending_update_count'] ?></span>
+                      <?php endif; ?>
                       <div class="property-actions-menu" role="menu">
+                        <?php if ((int)($hotel['pending_update_count'] ?? 0) > 0): ?>
+                          <button type="button" role="menuitem" class="view-property-btn" data-review-property="<?= (int)$hotel['hotel_resort_id'] ?>">Review <span class="property-review-count" aria-label="<?= (int)$hotel['pending_update_count'] ?> pending update reviews"><?= (int)$hotel['pending_update_count'] ?></span></button>
+                        <?php endif; ?>
                         <a class="view-property-btn" role="menuitem" href="hotel_details.php?id=<?= (int)$hotel['hotel_resort_id'] ?>&amp;source=result" target="_blank" rel="noopener noreferrer" aria-label="Open <?= htmlspecialchars((string)$hotel['name']) ?> live property page in a new tab">
                           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>View property
                         </a>
@@ -2269,7 +2283,9 @@ function loadHotels() {
             <td class="hotel-actions-cell">
               <div class="property-row-actions">
                 <button type="button" class="property-actions-toggle" aria-haspopup="menu" aria-expanded="false">Actions <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></button>
+                ${Number(h.pending_update_count) > 0 ? `<span class="property-review-count" aria-label="${Number(h.pending_update_count)} pending update reviews">${Number(h.pending_update_count)}</span>` : ''}
                 <div class="property-actions-menu" role="menu">
+                  ${Number(h.pending_update_count) > 0 ? `<button type="button" role="menuitem" class="view-property-btn" data-review-property="${Number(h.hotel_resort_id)}">Review <span class="property-review-count" aria-label="${Number(h.pending_update_count)} pending update reviews">${Number(h.pending_update_count)}</span></button>` : ''}
                   <a class="view-property-btn" role="menuitem" href="hotel_details.php?id=${Number(h.hotel_resort_id) || 0}&source=result" target="_blank" rel="noopener noreferrer" aria-label="Open ${name} live property page in a new tab">${propertyIcon}<span>View property</span></a>
                   <button type="button" role="menuitem" class="reset-owner-password-btn" ${String(h.username || '').trim() ? '' : 'disabled title="No owner account is linked to this property."'} data-hotel-id="${Number(h.hotel_resort_id) || 0}" data-property-name="${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"></path></svg>Change password</button>
                   <button type="button" role="menuitem" class="toggle-status-btn ${isActive ? 'is-deactivate' : 'is-activate'}" data-hotel-id="${Number(h.hotel_resort_id) || 0}" data-current-status="${isActive ? 'active' : 'inactive'}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5M12 16h.01"></path></svg>${isActive ? 'Deactivate' : 'Activate'}</button>
@@ -2462,10 +2478,12 @@ if (tbody) {
   });
 }
 
+document.addEventListener('property-review-completed', () => loadHotels());
 loadHotels();
 
 });
 
 </script>
+<?php $propertyReviewRole = 'admin'; include __DIR__ . '/../includes/components/property-content-review.php'; ?>
 </body>
 </html>

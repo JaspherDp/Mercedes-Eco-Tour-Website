@@ -40,12 +40,12 @@ try {
         exit;
     }
 
-    // Query the tourist table
+    /* TOURIST AUTHENTICATION: retrieve the account using a prepared query. */
     $stmt = $pdo->prepare("SELECT * FROM tourist WHERE email = ?");
     $stmt->execute([$email]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // Check if user exists and password is correct
+    // Verify the submitted password against the stored password hash.
     if (!$user || !password_verify($password, $user['password_hash'])) {
         $throttle = loginThrottleRecordFailure($pdo, 'tourist', $email, 120);
         http_response_code($throttle['locked'] ? 429 : 401);
@@ -79,6 +79,7 @@ try {
         exit;
     }
 
+    // AUTHENTICATED SESSION: rotate the session ID and store tourist details.
     // --- Save session ---
     session_regenerate_id(true);
     $_SESSION['tourist_id']    = $user['tourist_id'];
@@ -90,6 +91,7 @@ try {
     $nameParts = explode(" ", $user['full_name'], 2);
     $_SESSION['first_name'] = $nameParts[0];
     $_SESSION['last_name']  = isset($nameParts[1]) ? $nameParts[1] : "";
+    // Record the tourist's login time, identity, and session generation.
     AppMarkRoleAuthenticated('tourist');
     logActivity(
         $pdo,

@@ -1,0 +1,60 @@
+03|GETTING STARTED|Open iTour Mercedes|Use your browser to find the tourism website for Mercedes, Camarines Norte.
+Enter the website address|Open your browser, click the address bar, type **itourmercedes.com**, then press **Enter**.
+Find your way around the homepage|Use **Destinations** to explore places, **Tours** to find bookable services, or **About** to learn about the Tourism Office. Choose **Login** to sign in.
+04|DESTINATIONS|Find a destination|Use the Destinations page to find an island, beach, or landmark.
+Open the Destinations page|Click **Destinations** in the top navigation. On the homepage, **Explore destinations** opens the same page.
+Search for an island or landmark|Enter a place name in the search field and select **Find a place**. You can also choose a suggested destination.
+05|DESTINATIONS|Explore a destination|Open a destination card to see visitor activities and nearby places to stay.
+Open a destination card|Scroll to **Featured destinations**. Choose a card and click **Explore**. The example shows Apuao Pequena Island.
+Read about the destination|Open **About** for information about the place. Use **Hotel/Resorts** to look for stays, or click **Back to destinations** to keep browsing.
+06|GETTING STARTED|Search from the homepage|Start with a place to see the services and experiences offered there.
+Choose a destination|Click **Where do you want to go?**, choose a suggestion, then click **Search all**. To browse all services, leave the field blank.
+Narrow the results|Choose **Hotels**, **Tour Packages**, **Boats**, or **Tour Guides**. To change the destination, edit the search field and click **Update results**.
+07|TOURIST ACCOUNT|Sign in or create an account|Sign in to manage bookings and favorites. If you’re new, start a tourist account before booking.
+Open Tourist Login|Click **Login** in the top menu. Enter your email and password, then click **Login**. You can also choose **Log in with Google**.
+Start registration|Select **Sign up now**. Enter your name and contact number, then select **Continue to address**. Follow the prompts for address, email verification, password, and privacy. You can also sign up with Google.
+08|BOOKING A SERVICE|Choose your service|The boat reservation on the following pages demonstrates the shared booking process.
+Select a service category|Open **Tours** and choose **Hotel/Resort**, **Tour Packages**, **Tour Guide**, or **Tour Boat**. Your selection determines the booking fields you see.
+Open a listing|Compare rates, availability, and service details. Use the listing’s details or availability button. In this example, select **View Details** on a boat.
+09|SAMPLE BOOKING · TOUR BOAT|Find and book a boat|Follow this example from choosing an available boat through opening the booking form.
+Filter available boats|Set the destination, tour range, and guest count. Add a second destination if needed. Select **Update results**. To start from a result card, select **Book Boat**.
+Open the boat booking form|If you opened the boat details, check its capacity and displayed rate. Select **Book Now** to open the booking form.
+10|SAMPLE BOOKING · TOUR BOAT|Enter trip and payment details|Check which boat and tour you selected before entering contact and payment information.
+Enter your trip details|Under **Trip details**, confirm the booking type and selected boat. Enter adult and child counts, then complete the tour, destination, schedule, and meeting-point fields.
+Complete contact and payment|Continue to **Contact & payment**. Provide the requested contact details, choose an available payment option, and check the amount currently due.
+11|SAMPLE BOOKING · TOUR BOAT|Review and submit your booking|Check the details and payment summary before submitting. Use the amounts shown on your own booking.
+Check the fees and amount due|Open **View fee breakdown** to review the charges. Verify the estimated total, payment option, and **Amount to pay now**.
+Submit the booking|At **Review & book**, verify the service, schedule, and guest count. Submit the booking and follow the payment prompts shown.
+12|HOTELS & RESORTS|Search for a stay|Start on the Tours page and filter hotels and resorts by destination, dates, and guests.
+Open the Hotel/Resort search|Click **Tours** in the top menu and select **Hotel/Resort**. Open **Choose primary destination** and select where you want to stay.
+Set dates and guests|Open **Select stay dates** and choose your check-in and check-out dates. Set **Guests**, then click **Search**.
+13|HOTELS & RESORTS|Check property availability|Review availability for your dates and guests, then open a property to choose a room.
+Open an available property|Compare available properties by rate, amenities, and guest rating. Open the details for the property you want to view.
+Review the property details|Use the property tabs to review rooms, facilities, rules, and reviews. The example shows Palms Farm Resort. Select **Reserve Room** when you’re ready to choose a room.
+14|HOTELS & RESORTS|Choose an available room|Compare each room’s capacity, inclusions, and nightly rate before reserving.
+Confirm your search details|On the property page, confirm your stay dates and guest count. Click **Search Room** to look up rooms or **Update results** when you change the details.
+Choose a room to reserve|In **Rooms**, look for the **Available** label. Check the guest limit, inclusions, and price per night, then click **Reserve this room**.
+15|HOTELS & RESORTS|Complete a hotel reservation|The hotel checkout follows the same sequence, with fields specific to rooms and stays.
+Verify your stay and guest count|Review the selected room, check-in date, stay duration, and adult and child counts. Check the room capacity and select **Continue**.
+Enter guest details, then review and pay|Complete **Guest details**. At **Review & pay**, verify the room and total, choose full payment or the displayed deposit option, then follow the checkout prompts.
+16|TOURIST PORTAL|Open and update your profile|Use your tourist account to manage personal information and sign-in settings.
+Open the Tourist Portal|Select your account icon in the upper-right corner of the homepage, then select **Profile**.
+Save your account changes|In **My Profile**, open account settings to update contact information or your profile photo. Select **Save changes**. Use **Change password** when needed.
+17|TOURIST PORTAL|Find and review your bookings|Use the booking menu to open a reservation record or check its charges.
+Open the booking actions menu|Select **Bookings** in the sidebar. Find the reservation and select **Actions**. Choose **View Details** to inspect it or **View Billing** to see its charges.
+Review the reservation details|Check the booking reference, status, guest information, and trip details. Select **Close Details** to return to your bookings.
+18|TOURIST PORTAL|View billing and track a cancellation|Use the booking record to check payment details and follow any cancellation.
+View your billing and receipts|From **View Billing**, check the charges, amount paid, and current balance. Select **View Receipt** or **Pay Remaining Balance Online** when available.
+Request and track a cancellation|From the booking’s **Actions** menu, select **Cancel Booking** when available and follow the prompts. Open **Cancel Bookings** to check the request, refund eligibility, and status.
+19|TOURIST PORTAL|Open favorites and booking history|Return to a saved listing or review the record of a past booking.
+Open a saved listing|Select **Favorites**. Filter by service type and select **View** on a listing. Use the heart on a listing to add it to or remove it from your favorites.
+Review a past booking|Select **History** in the sidebar. For a past booking, use **View** or **Billing** where shown. Select **Give Review** if that option is available.
+20|TOURIST PORTAL|Leave a review or submit a report|Use reviews for feedback and the complaints form to submit a report for follow-up.
+Submit a review|After selecting **Give Review**, choose an overall star rating and write your review. Select **Submit** when it is ready.
+Submit or follow up on a report|Open **Complaints & Incidents**. Select **Submit complaint or incident** and complete the form. Return to check the status or choose **View full report**.
+21|HELP & INFORMATION|Find information and updates|Use the public website to read about the Tourism Office and check notifications.
+Learn about the Tourism Office|Click **About** in the top navigation to learn what the Mercedes Municipal Tourism Office does and how it helps visitors.
+Open notifications|Click the bell icon in the top navigation. The panel shows recent updates or displays **No new notifications** when it is empty.
+22|HELP & INFORMATION|Ask Mira or contact the office|Use the website assistant for navigation help or the footer to contact the Tourism Office.
+Ask Mira a question|Click **Ask Mira** in the lower-right corner. Select a suggested question or type your own and click the **send icon**.
+Find Tourism Office contact details|Scroll to the bottom of the homepage. Under **Contact Info**, choose the Tourism Office’s Facebook page, phone number, email, or location.

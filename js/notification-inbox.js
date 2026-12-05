@@ -156,7 +156,9 @@
       return;
     }
     if (config.role === 'admin') {
-      const button = Array.from(document.querySelectorAll('.btn-details[data-booking-id]')).find(candidate => candidate.dataset.bookingId === id);
+      const activeButtons = Array.from(document.querySelectorAll('.tab-page.active .btn-details[data-booking-id]'));
+      const button = activeButtons.find(candidate => candidate.dataset.bookingId === id)
+        || Array.from(document.querySelectorAll('.btn-details[data-booking-id]')).find(candidate => candidate.dataset.bookingId === id);
       highlightBookingRow(button);
       return;
     }

@@ -66,6 +66,9 @@ if (!isset($reviewResults, $reviews, $hotel)) { http_response_code(404); return;
           <?php if (trim((string)($review['owner_reply'] ?? '')) !== ''): ?>
             <div class="review-owner-response"><strong>Response from the property</strong><?= nl2br(htmlspecialchars((string)$review['owner_reply'])) ?></div>
           <?php endif; ?>
+          <?php if (trim((string)($review['admin_reply'] ?? '')) !== ''): ?>
+            <div class="review-owner-response"><strong>Response from the tourism administrator</strong><?= nl2br(htmlspecialchars((string)$review['admin_reply'], ENT_QUOTES, 'UTF-8')) ?></div>
+          <?php endif; ?>
 
         </article>
 

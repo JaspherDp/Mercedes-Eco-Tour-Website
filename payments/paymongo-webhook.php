@@ -25,6 +25,9 @@ if (paymongo_env('PAYMONGO_WEBHOOK_SECRET') === '') {
     paymongo_json_response(503, ['received' => false, 'error' => 'webhook_not_configured']);
 }
 
+/* ONLINE PAYMENT INTEGRATION: VERIFY PAYMENT NOTIFICATIONS
+ * Validate PayMongo's signature before processing the event data.
+ */
 $rawBody = file_get_contents('php://input');
 $rawBody = is_string($rawBody) ? $rawBody : '';
 $signature = paymongo_request_header('Paymongo-Signature');
@@ -65,6 +68,8 @@ try {
     paymongo_json_response(400, ['received' => false, 'error' => 'environment_mismatch']);
 }
 
+// Reconcile the verified paid event with the stored transaction and booking.
+// The reconciler handles repeated notifications without duplicating payment.
 if ($eventType === 'checkout_session.payment.paid') {
     try {
         $result = PaymentReconciler::reconcilePaidCheckout(

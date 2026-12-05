@@ -15,6 +15,7 @@
   --shadow-lg: 0 24px 60px rgba(8, 41, 33, .16);
   --radius-lg: 28px;
   --radius-md: 18px;
+  --hero-ribbon-height: 56px;
 }
 
 * { box-sizing: border-box; }
@@ -158,7 +159,9 @@ img { max-width: 100%; }
 .home-hero {
   position: relative;
   z-index: 20;
-  min-height: min(650px, calc(100vh - 125px));
+  /* Fill the visible screen below both navigation bars; the ribbon follows on scroll. */
+  min-height: calc(100vh - var(--main-nav, 70px) - var(--sub-nav, 55px));
+  min-height: calc(100dvh - var(--main-nav, 70px) - var(--sub-nav, 55px));
   display: grid;
   align-items: center;
   overflow: visible;
@@ -211,6 +214,14 @@ img { max-width: 100%; }
   min-width: 0;
   color: #fff;
   transform: translateY(-18px);
+}
+
+@media (min-width: 1101px) {
+  .hero-shell {
+    /* Let the 470px destination scene fit shorter windows without clipping. */
+    padding-block: clamp(20px, calc((100vh - var(--main-nav, 70px) - var(--sub-nav, 55px) - 470px) / 2), 66px);
+    padding-block: clamp(20px, calc((100dvh - var(--main-nav, 70px) - var(--sub-nav, 55px) - 470px) / 2), 66px);
+  }
 }
 
 .hero-eyebrow { color: #bcebd8; font-size: .68rem; }
@@ -603,7 +614,7 @@ img { max-width: 100%; }
   position: relative;
   z-index: 15;
   width: 100%;
-  height: 56px;
+  height: var(--hero-ribbon-height);
   overflow: hidden;
   border-top: 1px solid #d4e4dd;
   border-bottom: 1px solid #dce9e4;

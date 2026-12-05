@@ -191,6 +191,10 @@ $hotelBookingsOutsidePeriod = $mostHotelBookings === 0
     : 0;
 $paymentMethods = reportRows($pdo, "SELECT COALESCE(NULLIF(LOWER(pt.payment_method_type),''),'other') label, COALESCE(SUM(pt.amount_minor),0)/100 total{$revenueSql} GROUP BY label ORDER BY total DESC", $paymentParams);
 
+/* REPORT GENERATION: EXPORT ANALYTICS AS CSV
+ * Download the selected reporting period, booking filters, and summary metrics.
+ * Include booking totals, gross payments, unique tourists, and completion rate.
+ */
 if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="itour-analytics-' . $startSql . '-to-' . $endSql . '.csv"');
@@ -205,6 +209,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     fputcsv($out, ['Total bookings', $totalBookings]); fputcsv($out, ['Gross payments collected', number_format($revenue, 2, '.', '')]);
     fputcsv($out, ['Unique tourists', $uniqueVisitors]); fputcsv($out, ['Completion rate', number_format($completionRate, 1) . '%']);
     fputcsv($out, []); fputcsv($out, ['Hotel / Resort', 'Type', 'Bookings', 'Booking value', 'Completed']);
+    // Append the service breakdown and escape names that could be CSV formulas.
     foreach ($serviceRows as $row) fputcsv($out, [reportCsvCell((string)$row['service']), ucfirst((string)$row['type']), $row['bookings'], $row['booking_value'], $row['completed']]);
     fclose($out); exit;
 }

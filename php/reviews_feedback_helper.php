@@ -31,5 +31,5 @@ function reviewTypeSql(string $alias = 'f'): string
 
 function reviewTypeLabel(string $type): string
 {
-    return ['package'=>'Tour Package','tourguide'=>'Tour Guide','boat'=>'Boat','service'=>'Service'][$type] ?? 'Service';
+    return ['package'=>'Tour Package','tourguide'=>'Tour Guide','boat'=>'Boat','service'=>'Service','hotel'=>'Hotels & Resorts'][$type] ?? 'Service';
 }

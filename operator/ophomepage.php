@@ -28,6 +28,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'logout') {
     exit();
 }
 
+// ROLE-BASED ACCESS: require a valid, active operator before loading the dashboard.
 $operatorAccount = OperatorRequireLogin($pdo);
 
 $operator_id  = $_SESSION['operator_id'];

@@ -8,6 +8,8 @@ function officeDetailsDefaults(): array
         'office_phone' => '+63 912 345 6789',
         'office_landmark' => 'Near Mercedes-Manguisoc Port',
         'office_hours' => 'Monday–Friday, 8:00 AM–5:00 PM',
+        'office_facebook_name' => 'Mercedes Tourism',
+        'office_facebook_name' => 'Mercedes Tourism',
         'office_facebook_url' => 'https://www.facebook.com/mercedes.tourism.2024',
         'office_map_url' => 'https://www.google.com/maps?cid=17291153808497984925',
         'office_map_embed_url' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3869.45960970015!2d123.01004931083179!3d14.10904708886486!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3398ad004f448161%3A0xeff684c6c02a459d!2sMercedes%20Tourism%20Office!5e1!3m2!1sen!2sph!4v1790931049463!5m2!1sen!2sph',

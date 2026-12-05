@@ -50,7 +50,7 @@ $complaintCsrf = $complaintLoggedIn ? complaintCsrfToken() : '';
           <img class="footer-brand__icon" width="6250" height="6250" src="<?= htmlspecialchars(PublicImageUrl('img/newlogo-ui-v1.png'), ENT_QUOTES, 'UTF-8') ?>" alt="" loading="lazy" onerror="this.onerror=null;this.src='img/newlogo.png';">
           <div class="footer-brand__copy">
             <img class="footer-brand__wordmark" width="642" height="163" src="<?= htmlspecialchars(PublicImageUrl('img/textlogo2-white.png'), ENT_QUOTES, 'UTF-8') ?>" alt="iTour Mercedes" loading="lazy">
-            <span class="footer-brand__caption">ITOUR MERCEDES &middot; MERCEDES TOURISM OFFICE</span>
+            <span class="footer-brand__caption">ITOUR MERCEDES &middot; MUNICIPAL TOURISM DEVELOPMENT OPERATION CENTER</span>
           </div>
         </div>
         <div class="footer-collaborators">
@@ -82,7 +82,7 @@ $complaintCsrf = $complaintLoggedIn ? complaintCsrfToken() : '';
 
         <a href="<?= htmlspecialchars($officeDetails['office_facebook_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="contact-line">
           <?= FooterIcon('facebook-f', 'contact-icon') ?>
-          Municipal Tourism Office - LGU Mercedes
+          <?= htmlspecialchars($officeDetails['office_facebook_name'], ENT_QUOTES, 'UTF-8') ?>
         </a>
 
         <div class="contact-line">

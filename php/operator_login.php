@@ -38,13 +38,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         exit();
     }
 
+    /* USER AUTHENTICATION: retrieve the operator using a prepared query. */
     $stmt = $pdo->prepare("SELECT * FROM operators WHERE username = ?");
     $stmt->execute([$username]);
     $operator = $stmt->fetch(PDO::FETCH_ASSOC);
 
+    // Verify the submitted password against the stored password hash.
     if ($operator && password_verify($password, $operator['password'])) {
         loginThrottleClear($pdo, 'operator', $username);
         
+        // Deny login when the operator account is inactive.
         if ($operator['status'] !== 'active') {
             if ($isAjaxLogin) {
                 header('Content-Type: application/json; charset=utf-8');
@@ -60,6 +63,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             header('Location: operator_login.php');
             exit();
         } else {
+            // Create the operator's authenticated session and rotate its ID.
             AppClearRoleAuthentication('operator');
             session_regenerate_id(true);
             $_SESSION['operator_logged_in'] = true;

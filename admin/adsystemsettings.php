@@ -74,6 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'office_address' => mb_substr(trim((string)($_POST['office_address'] ?? '')), 0, 220),
         'office_landmark' => mb_substr(trim((string)($_POST['office_landmark'] ?? '')), 0, 160),
         'office_hours' => mb_substr(trim((string)($_POST['office_hours'] ?? '')), 0, 120),
+        'office_facebook_name' => trim((string)($_POST['office_facebook_name'] ?? $settings['office_facebook_name'])),
         'office_facebook_url' => trim((string)($_POST['office_facebook_url'] ?? '')),
         'office_map_url' => trim((string)($_POST['office_map_url'] ?? '')),
         'office_map_embed_url' => trim((string)($_POST['office_map_embed_url'] ?? '')),
@@ -100,6 +101,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (!filter_var($candidate['office_email'], FILTER_VALIDATE_EMAIL)) {
         adminManagementRedirect($pageFile, 'error', 'Enter a valid tourism office email address.');
+    }
+    if ($candidate['office_facebook_name'] === '' || mb_strlen($candidate['office_facebook_name']) > 160) {
+        adminManagementRedirect($pageFile, 'error', 'Enter a Facebook page name between 1 and 160 characters.');
     }
     foreach (['office_phone' => 'Contact number', 'office_address' => 'Tourism address', 'office_landmark' => 'Landmark', 'office_hours' => 'Office hours'] as $key => $label) {
         if ($candidate[$key] === '') {
@@ -225,6 +229,7 @@ if (!empty($settingsMeta['updated_by'])) {
               <article class="am-card"><header class="am-card-header"><div class="am-card-heading"><span class="am-card-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 5v14M14 13l2 2 3-3"/></svg></span><div><h3>Map and social links</h3><p>Links used by the About page and footer contact list</p></div></div></header><div class="am-card-body am-grid-2">
                 <div class="am-field full"><label for="office_map_embed_url">Google Maps embed link</label><textarea id="office_map_embed_url" name="office_map_embed_url" required><?= adminManagementEscape($settings['office_map_embed_url']) ?></textarea><div class="am-field-help">Paste the Google Maps embed URL or the full iframe code. The map on the About page updates after saving.</div></div>
                 <div class="am-field full"><label for="office_map_url">Google Maps location link</label><input id="office_map_url" name="office_map_url" type="url" required value="<?= adminManagementEscape($settings['office_map_url']) ?>"><div class="am-field-help">Used by Open Map on the About page and by the footer location.</div></div>
+                <div class="am-field full"><label for="office_facebook_name">Facebook page name</label><input id="office_facebook_name" name="office_facebook_name" maxlength="160" required value="<?= adminManagementEscape($settings['office_facebook_name']) ?>" aria-describedby="office_facebook_name_help"><div class="am-field-help" id="office_facebook_name_help">Enter the page name shown on Facebook, for example Mercedes Tourism. This name appears beside the Facebook icon in the footer after saving.</div></div>
                 <div class="am-field full"><label for="office_facebook_url">Facebook page link</label><input id="office_facebook_url" name="office_facebook_url" type="url" required value="<?= adminManagementEscape($settings['office_facebook_url']) ?>"></div>
               </div></article>
             </section>

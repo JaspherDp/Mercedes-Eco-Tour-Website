@@ -499,6 +499,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['room_action'])) {
                         }
                     }
 
+                    /* ARRIVAL MONITORING: RECORD HOTEL GUEST CHECK-IN
+                     * Save arrival time, guest count, identification, and payment details.
+                     * Update only a confirmed booking that has not checked in or out.
+                     */
                     if ($error === '') {
                         $updateCheckin = $pdo->prepare("
                             UPDATE hotel_room_bookings
@@ -520,7 +524,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['room_action'])) {
                               END,
                               checkin_payment_amount = ?,
                               checkin_payment_method = ?,
-                              checkin_payment_recorded_at = CASE WHEN ? > 0 THEN ? ELSE checkin_payment_recorded_at END,
+                              checkin_payment_recorded_at = CASE WHEN ? > 0 THEN ? 
+                              ELSE checkin_payment_recorded_at END,
                               updated_at = NOW()
                             WHERE hotel_booking_id = ?
                               AND hotel_resort_id = ?

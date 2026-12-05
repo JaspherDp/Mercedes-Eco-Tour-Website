@@ -61,6 +61,11 @@ function AppSessionStart(): void
     }
 }
 
+/**
+ * USER AUTHENTICATION AND ROLE-BASED ACCESS CONTROL
+ * Shared role mapping: read the account ID from the role's session data.
+ * Password verification and page access checks use separate login/helpers.
+ */
 function AppRoleAccountId(string $role): int
 {
     return (int)($_SESSION[match ($role) {
@@ -104,6 +109,10 @@ function AppRequestCountsAsActivity(): bool
         && !str_contains(strtolower((string)($_SERVER['HTTP_ACCEPT'] ?? '')), 'application/json');
 }
 
+/**
+ * ROLE SESSION DATA
+ * List the session keys belonging to each supported user role.
+ */
 function AppRoleSessionKeys(string $role): array
 {
     return match ($role) {
@@ -129,6 +138,10 @@ function AppRoleSessionKeys(string $role): array
     };
 }
 
+/**
+ * CLEAR ROLE AUTHENTICATION
+ * Remove this role's authentication data and CSRF tokens when invalidated.
+ */
 function AppClearRoleAuthentication(string $role): void
 {
     foreach (AppRoleSessionKeys($role) as $key) {
@@ -168,6 +181,11 @@ function AppVerifyCsrf(string $role, string $scope, mixed $submitted): bool
     return is_string($expected) && $expected !== '' && hash_equals($expected, $submitted);
 }
 
+/**
+ * RECORD A SUCCESSFUL LOGIN
+ * Called after login verification to record the role's account identity,
+ * login time, last activity, and a random session generation identifier.
+ */
 function AppMarkRoleAuthenticated(string $role, ?PDO $pdo = null): void
 {
     $now = time();
@@ -188,6 +206,11 @@ function AppMarkRoleAuthenticated(string $role, ?PDO $pdo = null): void
     $_SESSION['last_activity'] = $now;
 }
 
+/**
+ * SHARED SESSION VALIDATION
+ * Enforce inactivity expiry and validate staff account identity.
+ * Tourist account validation is completed by the tourist auth helper.
+ */
 function AppRoleSessionIsActive(string $role, PDO $pdo, ?bool $touch = null): bool
 {
     $now = time();

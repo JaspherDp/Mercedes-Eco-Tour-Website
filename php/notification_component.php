@@ -28,5 +28,5 @@ function NotificationRender(PDO $pdo, string $role): void
     $base = htmlspecialchars($config['base'], ENT_QUOTES, 'UTF-8');
     echo '<link rel="stylesheet" data-inbox-style="1" href="' . $base . 'styles/notification-inbox.css?v=5">';
     echo '<script>window.ItourNotificationConfig=' . json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';</script>';
-    echo '<script defer src="' . $base . 'js/notification-inbox.js?v=5"></script>';
+    echo '<script defer src="' . $base . 'js/notification-inbox.js?v=6"></script>';
 }

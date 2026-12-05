@@ -100,6 +100,8 @@ $hoRangeOptions = [
     <?php if ($hoProfileHeaderActions): ?>
       <button class="am-button" type="button" data-open-modal="hoPasswordModal"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Change password</button>
       <button class="am-save-button" type="submit" form="hoProfileForm"><svg viewBox="0 0 24 24"><path d="M5 4h12l2 2v14H5V4Z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg>Save profile</button>
+    <?php elseif (($hoActive ?? '') === 'contents'): ?>
+      <button type="button" class="property-pending-updates-button" data-pending-content-updates aria-haspopup="dialog" aria-controls="propertyReviewDialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v17h14V4h-3M9 3h6v4H9zM8 12h8M8 16h5"/></svg>Pending updates</button>
     <?php elseif (!$hoPaymentHeaderActions && !$hoEarningsHeaderActions): ?><span class="ho-pill">Owner Console</span><?php endif; ?>
     <div class="ho-notif-wrap">
       <button type="button" class="ho-notif-btn" id="hoNotifToggle" aria-label="Booking notifications" aria-expanded="false">

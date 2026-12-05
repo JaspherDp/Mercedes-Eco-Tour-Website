@@ -44,7 +44,7 @@ function hotelReviewSearch(PDO $pdo, int $hotelId, array $filters): array
         'lowest' => 'r.rating ASC, r.created_at DESC, r.review_id DESC',
     ][$filters['sort']];
     $statement = $pdo->prepare("SELECT r.review_id, r.reviewer_name, r.rating, r.review_message,
-        r.owner_reply, r.created_at, t.profile_picture, t.google_id
+        r.owner_reply, r.admin_reply, r.created_at, t.profile_picture, t.google_id
         FROM hotel_resort_reviews r LEFT JOIN tourist t ON t.tourist_id = r.tourist_id
         WHERE {$condition} ORDER BY {$order} LIMIT {$perPage} OFFSET {$offset}");
     $statement->execute($params);

@@ -47,12 +47,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         exit();
     }
 
+    /* ADMINISTRATOR AUTHENTICATION: retrieve the account using a prepared query. */
     $stmt = $pdo->prepare("SELECT * FROM admin_users WHERE username = ?");
     $stmt->execute([$username]);
     $admin = $stmt->fetch(PDO::FETCH_ASSOC);
 
+    // Verify the submitted password against the stored password hash.
     if ($admin && password_verify($password, $admin['password'])) {
         loginThrottleClear($pdo, 'administrator', $username);
+        // Create the administrator's authenticated session and rotate its ID.
         AppClearRoleAuthentication('admin');
         session_regenerate_id(true);
         $_SESSION['admin_logged_in'] = true;
@@ -60,6 +63,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION['username'] = $admin['username'];
         $_SESSION['admin_name'] = $admin['full_name'];
         $_SESSION['admin_session_started'] = time();
+        // Record the administrator's login time, identity, and session generation.
         AppMarkRoleAuthenticated('admin', $pdo);
         if ($isPhoneSetupReturn) {
             // This one-use grant lets the phone setup page open only immediately

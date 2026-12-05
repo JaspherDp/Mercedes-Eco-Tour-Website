@@ -187,6 +187,10 @@ function fetchCount(PDO $pdo, string $sql, array $params = []): int {
 // ---------------------
 // DASHBOARD COUNTS
 // ---------------------
+/* DASHBOARD SUMMARY: COUNT BOOKINGS AND REGISTERED TOURISTS
+ * Use the selected date filters to calculate the dashboard card totals.
+ * Summarize total, accepted, and completed tour bookings and tourist accounts.
+ */
 $total_bookings = fetchCount(
     $pdo,
     "SELECT COUNT(*) FROM bookings b WHERE 1=1 {$bookingCreatedWhere}",

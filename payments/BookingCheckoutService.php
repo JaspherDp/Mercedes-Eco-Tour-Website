@@ -53,11 +53,16 @@ final class BookingCheckoutService
             throw new UnexpectedValueException('The booking draft details are invalid.');
         }
 
+        /* BOOKING AND RESERVATION MANAGEMENT
+         * Create the reservation from a draft after verified payment.
+         * Generate its reference and calculate the outstanding balance.
+         */
         $domain = strtolower((string)$draft['booking_domain']);
         $total = ((int)$draft['total_minor']) / 100;
         $balance = round(max(0, $total - $paidAmount), 2);
         $reference = BookingReferenceGenerate($pdo, $domain);
 
+        // HOTEL RESERVATION: save room, stay dates, guests, and payment details.
         if ($domain === 'hotel') {
             $insert = $pdo->prepare(
                 "INSERT INTO hotel_room_bookings
@@ -86,6 +91,7 @@ final class BookingCheckoutService
             $description = 'Submitted ' . $reference . ' after verified PayMongo payment for ' . (string)$payload['room_type'] . '.';
             $module = 'Hotel Bookings';
         } elseif (in_array($domain, ['package', 'boat', 'tourguide'], true)) {
+            // TOUR RESERVATION: save package, boat, or guide bookings as pending.
             $insert = $pdo->prepare(
                 "INSERT INTO bookings
                  (booking_reference, tourist_id, booking_date, location, package_name, phone_number,

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/hotel_booking_status.php';
+require_once __DIR__ . '/property_content_approval.php';
 
 /** Extend successful existing events; never create schema or send email here. */
 function NotificationAvailable(PDO $pdo): bool
@@ -16,6 +17,11 @@ function NotificationAvailable(PDO $pdo): bool
 
 function NotificationBooking(PDO $pdo, string $domain, int $id): ?array
 {
+    if ($domain === 'property' && $id > 0 && PropertyApprovalAvailable($pdo)) {
+        $query = $pdo->prepare('SELECT r.* FROM hotel_content_update_requests r INNER JOIN hotel_resorts h ON h.hotel_resort_id=r.hotel_resort_id WHERE r.request_id=?');
+        $query->execute([$id]);
+        return $query->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
     if ($id < 1 || !in_array($domain, ['tour', 'hotel'], true)) return null;
     $table = $domain === 'hotel' ? 'hotel_room_bookings' : 'bookings';
     $key = $domain === 'hotel' ? 'hotel_booking_id' : 'booking_id';
@@ -27,6 +33,7 @@ function NotificationBooking(PDO $pdo, string $domain, int $id): ?array
 function NotificationCanAccess(array $booking, string $domain, string $role, int $id, int $propertyId = 0): bool
 {
     if ($id < 1) return false;
+    if ($domain === 'property') return $role === 'admin' || ($role === 'hotel_admin' && $propertyId > 0 && (int)$booking['hotel_resort_id'] === $propertyId && (int)$booking['submitted_by'] === $id);
     return match ($role) {
         'tourist' => (int)($booking['tourist_id'] ?? 0) === $id,
         'operator' => $domain === 'tour' && (int)($booking['operator_id'] ?? 0) === $id,
@@ -161,7 +168,7 @@ function NotificationFromActivity(PDO $pdo, string $action, string $module, int 
 }
 
 /** Recipient ownership is rechecked on every read and every click. */
-function NotificationScope(string $role, int $id, int $propertyId = 0): array
+function NotificationScope(string $role, int $id, int $propertyId = 0, bool $includeProperty = false): array
 {
     $tour = match ($role) {
         'tourist' => 'b.tourist_id = ?', 'operator' => 'b.operator_id = ?', 'admin' => '1=1', default => '1=0',
@@ -173,12 +180,18 @@ function NotificationScope(string $role, int $id, int $propertyId = 0): array
     if (in_array($role, ['tourist', 'operator'], true)) $params[] = $id;
     if ($role === 'tourist') $params[] = $id;
     if ($role === 'hotel_admin') $params[] = $propertyId > 0 ? $propertyId : 0;
-    return ["recipient_role=? AND recipient_id=? AND ((booking_domain='tour' AND EXISTS (SELECT 1 FROM bookings b WHERE b.booking_id=app_notifications.booking_id AND $tour)) OR (booking_domain='hotel' AND EXISTS (SELECT 1 FROM hotel_room_bookings h WHERE h.hotel_booking_id=app_notifications.booking_id AND $hotel)))", $params];
+    $property = '';
+    if ($includeProperty && in_array($role, ['admin', 'hotel_admin'], true)) {
+        $ownerScope = '';
+        if ($role === 'hotel_admin') { $ownerScope = ' AND pr.hotel_resort_id=? AND pr.submitted_by=?'; $params[] = $propertyId; $params[] = $id; }
+        $property = " OR (booking_domain='property' AND EXISTS (SELECT 1 FROM hotel_content_update_requests pr INNER JOIN hotel_resorts phr ON phr.hotel_resort_id=pr.hotel_resort_id WHERE pr.request_id=app_notifications.booking_id$ownerScope))";
+    }
+    return ["recipient_role=? AND recipient_id=? AND ((booking_domain='tour' AND EXISTS (SELECT 1 FROM bookings b WHERE b.booking_id=app_notifications.booking_id AND $tour)) OR (booking_domain='hotel' AND EXISTS (SELECT 1 FROM hotel_room_bookings h WHERE h.hotel_booking_id=app_notifications.booking_id AND $hotel))$property)", $params];
 }
 
 function NotificationInbox(PDO $pdo, string $role, int $id, int $propertyId = 0): array
 {
-    [$where, $params] = NotificationScope($role, $id, $propertyId);
+    [$where, $params] = NotificationScope($role, $id, $propertyId, PropertyApprovalAvailable($pdo));
     $query = $pdo->prepare("SELECT notification_id, event_type, booking_domain, booking_id, title, message, created_at, read_at FROM app_notifications WHERE $where ORDER BY created_at DESC, notification_id DESC LIMIT 50");
     $query->execute($params);
     $items = $query->fetchAll(PDO::FETCH_ASSOC);
@@ -189,7 +202,7 @@ function NotificationInbox(PDO $pdo, string $role, int $id, int $propertyId = 0)
 
 function NotificationMarkRead(PDO $pdo, string $role, int $id, int $propertyId, int $through, ?int $only = null): void
 {
-    [$where, $params] = NotificationScope($role, $id, $propertyId);
+    [$where, $params] = NotificationScope($role, $id, $propertyId, PropertyApprovalAvailable($pdo));
     $where .= $only !== null ? ' AND notification_id=?' : ' AND notification_id<=?';
     $params[] = $only ?? $through;
     $query = $pdo->prepare("UPDATE app_notifications SET read_at=CURRENT_TIMESTAMP WHERE $where AND read_at IS NULL");
@@ -201,13 +214,20 @@ function NotificationDestination(PDO $pdo, array $item, array $booking, string $
     $domain = (string)$item['booking_domain'];
     $id = (int)$item['booking_id'];
     $type = (string)$item['event_type'];
+    if ($domain === 'property') {
+        return ($role === 'admin' ? 'adhotelresorts.php?review_request=' : 'Hocontents.php?content_request=') . $id;
+    }
     $query = $pdo->prepare('SELECT cancellation_request_id, request_status FROM booking_cancellation_requests WHERE booking_domain=? AND booking_id=? LIMIT 1');
     $query->execute([$domain, $id]);
     $request = $query->fetch(PDO::FETCH_ASSOC);
     $cancellation = str_contains($type, 'cancellation') || str_contains($type, 'cancelled') || str_contains($type, 'reschedul') || $type === 'refund_updated';
     if ($role === 'admin') {
         if ($cancellation && $request) return 'adbookings.php?tab=cancellations&focus_request=' . (int)$request['cancellation_request_id'];
-        return 'adbookings.php?tab=all&focus_booking=' . $id . '&notification_booking=' . $id . ($type === 'tourist_details_submitted' || $type === 'tourist_details_updated' ? '&notification_section=tourists' : '');
+        $touristDetails = in_array($type, ['tourist_details_submitted', 'tourist_details_updated'], true);
+        $tab = $touristDetails && $domain === 'tour'
+            && strtolower((string)($booking['status'] ?? '')) === 'accepted'
+            && strtolower((string)($booking['is_complete'] ?? '')) === 'uncomplete' ? 'accepted' : 'all';
+        return 'adbookings.php?tab=' . $tab . '&focus_booking=' . $id . '&notification_booking=' . $id . ($touristDetails ? '&notification_section=tourists' : '');
     }
     if ($role === 'tourist') {
         if ($cancellation && $request && $request['request_status'] === 'decision_required') {

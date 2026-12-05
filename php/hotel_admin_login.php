@@ -43,6 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Keep the form available for a normal POST fallback while the
             // JavaScript client handles the live countdown for AJAX requests.
         } else {
+        /* HOTEL ADMINISTRATOR AUTHENTICATION: retrieve the account and property. */
         $stmt = $pdo->prepare("
             SELECT
               ha.hotel_admin_id,
@@ -60,15 +61,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute([$username]);
         $admin = $stmt->fetch(PDO::FETCH_ASSOC);
 
+        // Require an active account and a password matching the stored hash.
         if (
             $admin &&
             strtolower((string)$admin['status']) === 'active' &&
             password_verify($password, (string)$admin['password'])
         ) {
             loginThrottleClear($pdo, 'hotel-administrator', $username);
+            // Rotate the session ID and store the hotel administrator's details.
             AppClearRoleAuthentication('hotel_admin');
             session_regenerate_id(true);
             HoSetHotelAdminSession($admin);
+            // Record the role's login time, identity, and session generation.
             AppMarkRoleAuthenticated('hotel_admin', $pdo);
             if ($requestedReturnTo === '') $returnTo = '../' . PortalLoginLandingPage($pdo, 'hotel_admin', (int)$admin['hotel_admin_id']);
             logActivity(

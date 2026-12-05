@@ -5,8 +5,8 @@ $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE
 $pdo->exec('CREATE TABLE tourist (tourist_id INTEGER PRIMARY KEY, profile_picture TEXT, google_id TEXT)');
 $pdo->exec('CREATE TABLE hotel_resort_reviews (review_id INTEGER PRIMARY KEY, hotel_resort_id INTEGER,
     tourist_id INTEGER, reviewer_name TEXT, rating REAL, review_message TEXT, owner_reply TEXT,
-    created_at TEXT, moderation_status TEXT)');
-$insert = $pdo->prepare('INSERT INTO hotel_resort_reviews VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?)');
+    created_at TEXT, moderation_status TEXT, admin_reply TEXT)');
+$insert = $pdo->prepare('INSERT INTO hotel_resort_reviews (review_id,hotel_resort_id,tourist_id,reviewer_name,rating,review_message,owner_reply,created_at,moderation_status) VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?)');
 for ($id = 1; $id <= 12; $id++) {
     $insert->execute([$id, 1, 'Fixture guest', (($id - 1) % 5) + 1,
         $id === 1 ? 'Peaceful beach, 100% clean' : ($id === 2 ? 'Helpful staff' : 'Nice room'),
@@ -82,9 +82,15 @@ $hotel = ['total_reviews' => 12];
 $reviewResults = $run([]);
 $reviews = $reviewResults['reviews'];
 $reviews[0]['review_message'] = '<script>fixture</script>';
+$reviews[0]['owner_reply'] = 'Property reply fixture';
+$reviews[0]['admin_reply'] = '<script>Admin response</script>';
+$reviews[0]['admin_note'] = 'PRIVATE ADMIN NOTE FIXTURE';
 ob_start(); include __DIR__ . '/../php/hotel_review_results.php'; $populated = ob_get_clean();
 reviewFilterCheck(substr_count($populated, 'class="review-card individual"') === 10, 'Shared results lost reviews.');
 reviewFilterCheck(str_contains($populated, 'review-results-count'), 'Positive count missing.');
 reviewFilterCheck(str_contains($populated, '&lt;script&gt;fixture&lt;/script&gt;'), 'Fragment exposed review HTML.');
 reviewFilterCheck(str_contains($populated, 'review_page=2') && str_contains($populated, 'rel="next"'), 'Fragment lost pagination.');
+reviewFilterCheck(str_contains($populated, 'Property reply fixture') && str_contains($populated, 'Response from the tourism administrator'), 'Owner and administrator replies must both appear.');
+reviewFilterCheck(str_contains($populated, '&lt;script&gt;Admin response&lt;/script&gt;') && !str_contains($populated, '<script>Admin response</script>'), 'Admin response must be escaped.');
+reviewFilterCheck(!str_contains($populated, 'PRIVATE ADMIN NOTE FIXTURE'), 'Internal administrator note leaked to public reviews.');
 echo "PASS: {$checks} review filter checks; isolated SQLite, no application database or network calls.\n";

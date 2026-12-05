@@ -64,6 +64,13 @@ function runNotificationChecks(PDO $pdo, string $engine): void {
     checkNotification(!str_contains(NotificationDestination($pdo,$request,$booking,'tourist'),'submit_tourists='), "$engine stale request opens details after submission");
     NotificationFromActivity($pdo,'Tourist Data Submitted','Bookings',42,'Guest information saved.','tour');
     checkNotification(NotificationInbox($pdo,'operator',3)['data'][0]['event_type'] === 'tourist_details_submitted', "$engine submission to assigned operator");
+    foreach (['tourist_details_submitted', 'tourist_details_updated'] as $detailsType) {
+        $detailsItem = ['booking_domain' => 'tour', 'booking_id' => 42, 'event_type' => $detailsType];
+        $destination = NotificationDestination($pdo, $detailsItem, $booking, 'admin');
+        checkNotification($destination === 'adbookings.php?tab=accepted&focus_booking=42&notification_booking=42&notification_section=tourists', "$engine tourist details open Accepted with the matching booking highlighted");
+        $completedBooking = array_replace($booking, ['is_complete' => 'completed']);
+        checkNotification(str_contains(NotificationDestination($pdo, $detailsItem, $completedBooking, 'admin'), '?tab=all&'), "$engine historical tourist details remain accessible in All");
+    }
     $pdo->exec('INSERT INTO booking_tourists VALUES (2,42)');
     NotificationFromActivity($pdo,'Tourist Data Updated','Bookings',42,'Guest information updated.','tour');
     checkNotification(NotificationInbox($pdo,'admin',1)['data'][0]['event_type'] === 'tourist_details_updated', "$engine updates reach central review");

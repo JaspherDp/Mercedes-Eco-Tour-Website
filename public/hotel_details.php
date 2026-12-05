@@ -164,6 +164,7 @@ SELECT
   r.rating,
   r.review_message,
   r.owner_reply,
+  r.admin_reply,
   r.created_at,
   t.profile_picture,
   t.google_id

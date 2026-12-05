@@ -452,6 +452,10 @@ try {
 
     session_write_close();
     $publicAppUrl = ItourAppIsProduction() ? ItourPaymentPhoneAppUrl() : PaymentHelper::env('PUBLIC_APP_URL');
+    /* ONLINE PAYMENT INTEGRATION: PAYMONGO CHECKOUT
+     * Use the server-calculated amount and offer card, GCash, and QR Ph.
+     * Link checkout to the local payment transaction and booking draft.
+     */
     $attributes = [
         'line_items' => [[
             'name' => mb_substr($serviceName, 0, 120), 'description' => mb_substr($lineDescription, 0, 255),
@@ -471,6 +475,7 @@ try {
             'booking_domain' => $domain, 'tourist_id' => (string)$touristId,
         ],
     ];
+    // Request hosted checkout using a key that identifies this payment attempt.
     $result = $payMongo->createCheckoutSession($attributes, $idempotencyKey);
     $resource = is_array($result['data'] ?? null) ? $result['data'] : [];
     $resourceAttributes = is_array($resource['attributes'] ?? null) ? $resource['attributes'] : [];
@@ -481,6 +486,7 @@ try {
         || ($host !== 'checkout.paymongo.com' && !str_ends_with($host, '.paymongo.com'))) {
         throw new RuntimeException('PayMongo returned an invalid Checkout Session.');
     }
+    // Store the validated checkout session and return its URL to the client.
     PaymentHelper::linkPayMongoCheckout($pdo, $transactionId, $touristId, $sessionId, $checkoutUrl);
     bookingCheckoutResponse(200, ['success' => true, 'checkout_url' => $checkoutUrl, 'return_token' => $returnToken]);
 } catch (DomainException|InvalidArgumentException $exception) {

@@ -4,6 +4,7 @@ require_once __DIR__ . '/php/activity_logger.php';
 require_once __DIR__ . '/php/input_validation.php';
 require_once __DIR__ . '/php/project_path_helper.php';
 require_once __DIR__ . '/php/secure_upload_helper.php';
+require_once __DIR__ . '/php/property_content_approval.php';
 
 $hoAdmin = HoRequireHotelAdmin($pdo);
 $hoHotelResortId = (int)$hoAdmin['hotel_resort_id'];
@@ -227,20 +228,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['content_action'])) {
 
     if ($error === '') {
         try {
-            $update = $pdo->prepare("
-                UPDATE hotel_resorts
-                SET image_path = ?, amenities_json = ?, description_text = ?, rules_json = ?, gallery_images_json = ?, owner_content_json = ?, updated_at = NOW()
-                WHERE hotel_resort_id = ?
-                LIMIT 1
-            ");
-            $update->execute([
-                $coverImagePath,
-                json_encode($amenities, JSON_UNESCAPED_UNICODE),
-                $descriptionText,
-                json_encode($rules, JSON_UNESCAPED_UNICODE),
-                json_encode($gallery, JSON_UNESCAPED_UNICODE),
-                json_encode($ownerContent, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                $hoHotelResortId
+            $requestId = PropertyApprovalSubmit($pdo, $hoHotelResortId, (int)$hoAdmin['hotel_admin_id'], $action, $existing, [
+                'image_path' => $coverImagePath,
+                'amenities_json' => json_encode($amenities, JSON_UNESCAPED_UNICODE),
+                'description_text' => $descriptionText,
+                'rules_json' => json_encode($rules, JSON_UNESCAPED_UNICODE),
+                'gallery_images_json' => json_encode($gallery, JSON_UNESCAPED_UNICODE),
+                'owner_content_json' => json_encode($ownerContent, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             ]);
             $contentLabels = [
                 'save_description' => 'description',
@@ -255,15 +249,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['content_action'])) {
             ];
             logActivity(
                 $pdo, 'Hotel Owner', (int)$hoAdmin['hotel_admin_id'], (string)$hoOwnerName,
-                'Hotel Content Updated',
-                'Updated the property ' . ($contentLabels[$action] ?? 'content') . '.',
+                'Hotel Content Update Requested',
+                'Requested approval for property ' . ($contentLabels[$action] ?? 'content') . ' (request ' . $requestId . ').',
                 'Hotel Content', $hoHotelResortId
             );
-            $flash = 'Property content updated successfully.';
+            header('Location: Hocontents.php?content_request=' . $requestId . '&request_sent=1');
+            exit;
         } catch (Throwable $e) {
-            $error = $e instanceof InvalidArgumentException
+            $error = ($e instanceof InvalidArgumentException || $e instanceof RuntimeException) && !($e instanceof PDOException)
                 ? $e->getMessage()
-                : 'Failed to update property content. Please try again.';
+                : 'Failed to send the update request. Please try again.';
         }
     }
 }
@@ -322,22 +317,7 @@ if (empty($rules)) {
     ];
 }
 
-if (trim((string)($property['description_text'] ?? '')) === '' || trim((string)($property['rules_json'] ?? '')) === '') {
-    try {
-        $seedStmt = $pdo->prepare("
-            UPDATE hotel_resorts
-            SET description_text = ?, rules_json = ?, updated_at = NOW()
-            WHERE hotel_resort_id = ?
-            LIMIT 1
-        ");
-        $seedStmt->execute([
-            $descriptionText,
-            json_encode($rules, JSON_UNESCAPED_UNICODE),
-            $hoHotelResortId
-        ]);
-    } catch (Throwable $e) {
-    }
-}
+// Display fallback text without publishing it. Owner edits require approval.
 
 $contentCompletion = [
     $descriptionText !== '',
@@ -377,6 +357,7 @@ $contentCompletionPercent = (int)round(($completedContentSections / max(1, $tota
             <div class="ho-banner error"><?= htmlspecialchars($error) ?></div>
           <?php endif; ?>
 
+          <?php $propertyReviewRole = 'hotel_admin'; include __DIR__ . '/includes/components/property-content-review.php'; ?>
           <?php include __DIR__ . '/includes/Ho_contents_workspace.php'; ?>
 
           <?php if (false): // Legacy layout retained temporarily for safe rollback. ?>
@@ -577,7 +558,7 @@ $contentCompletionPercent = (int)round(($completedContentSections / max(1, $tota
         </label>
         <div class="ho-room-actions">
           <button type="button" class="ho-btn cancel" data-close-modal>Cancel</button>
-          <button type="submit" class="ho-btn confirm">Save Information</button>
+          <button type="submit" class="ho-btn confirm">Send Update Request</button>
         </div>
       </form>
     </div>
@@ -598,7 +579,7 @@ $contentCompletionPercent = (int)round(($completedContentSections / max(1, $tota
         </label>
         <div class="ho-room-actions">
           <button type="button" class="ho-btn cancel" data-close-modal>Cancel</button>
-          <button type="submit" class="ho-btn confirm">Save Highlights</button>
+          <button type="submit" class="ho-btn confirm">Send Update Request</button>
         </div>
       </form>
     </div>
@@ -635,7 +616,7 @@ $contentCompletionPercent = (int)round(($completedContentSections / max(1, $tota
         </label>
         <div class="ho-room-actions">
           <button type="button" class="ho-btn cancel" data-close-modal>Cancel</button>
-          <button type="submit" class="ho-btn confirm">Save Policies</button>
+          <button type="submit" class="ho-btn confirm">Send Update Request</button>
         </div>
       </form>
     </div>
@@ -664,7 +645,7 @@ $contentCompletionPercent = (int)round(($completedContentSections / max(1, $tota
         </label>
         <div class="ho-room-actions">
           <button type="button" class="ho-btn cancel" data-close-modal>Cancel</button>
-          <button type="submit" class="ho-btn confirm">Save Location Details</button>
+          <button type="submit" class="ho-btn confirm">Send Update Request</button>
         </div>
       </form>
     </div>
@@ -684,7 +665,7 @@ $contentCompletionPercent = (int)round(($completedContentSections / max(1, $tota
         </label>
         <div class="ho-room-actions">
           <button type="button" class="ho-btn cancel" data-close-modal>Cancel</button>
-          <button type="submit" class="ho-btn confirm">Save Description</button>
+          <button type="submit" class="ho-btn confirm">Send Update Request</button>
         </div>
       </form>
     </div>
@@ -704,7 +685,7 @@ $contentCompletionPercent = (int)round(($completedContentSections / max(1, $tota
         </label>
         <div class="ho-room-actions">
           <button type="button" class="ho-btn cancel" data-close-modal>Cancel</button>
-          <button type="submit" class="ho-btn confirm">Save Facilities</button>
+          <button type="submit" class="ho-btn confirm">Send Update Request</button>
         </div>
       </form>
     </div>
@@ -724,7 +705,7 @@ $contentCompletionPercent = (int)round(($completedContentSections / max(1, $tota
         </label>
         <div class="ho-room-actions">
           <button type="button" class="ho-btn cancel" data-close-modal>Cancel</button>
-          <button type="submit" class="ho-btn confirm">Save Rules</button>
+          <button type="submit" class="ho-btn confirm">Send Update Request</button>
         </div>
       </form>
     </div>
@@ -759,7 +740,7 @@ $contentCompletionPercent = (int)round(($completedContentSections / max(1, $tota
         </div>
         <div class="ho-room-actions">
           <button type="button" class="ho-btn cancel" data-close-modal>Cancel</button>
-          <button type="submit" class="ho-btn confirm">Save Main Image</button>
+          <button type="submit" class="ho-btn confirm">Send Update Request</button>
         </div>
       </form>
     </div>
@@ -795,7 +776,7 @@ $contentCompletionPercent = (int)round(($completedContentSections / max(1, $tota
         </div>
         <div class="ho-room-actions">
           <button type="button" class="ho-btn cancel" data-close-modal>Cancel</button>
-          <button type="submit" class="ho-btn confirm">Save Gallery</button>
+          <button type="submit" class="ho-btn confirm">Send Update Request</button>
         </div>
       </form>
     </div>

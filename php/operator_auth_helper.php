@@ -33,6 +33,11 @@ function operatorLoginUrl(): string
     return operatorPortalBaseUrl() . '/php/operator_login.php';
 }
 
+/**
+ * ROLE-BASED ACCESS CONTROL: OPERATOR VALIDATION
+ * Require an operator login, account ID, and an unexpired session.
+ * Confirm that the operator account still exists and is active.
+ */
 function OperatorValidateSession(PDO $pdo): array|false
 {
     $operatorId = (int)($_SESSION['operator_id'] ?? 0);
@@ -55,6 +60,11 @@ function OperatorValidateSession(PDO $pdo): array|false
     return $operator;
 }
 
+/**
+ * PROTECTED PAGE ACCESS
+ * Allow a validated operator to continue; otherwise stop the request
+ * with an authentication error or a redirect to the operator login.
+ */
 function OperatorRequireLogin(PDO $pdo, string $mode = 'redirect'): array
 {
     $operator = OperatorValidateSession($pdo);

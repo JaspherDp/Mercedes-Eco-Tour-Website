@@ -1,0 +1,85 @@
+﻿.property-review-dialog, .property-review-dialog *, .property-request-history, .property-request-history * { box-sizing: border-box; }
+.property-review-dialog, .property-request-history { font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased; }
+.property-review-dialog {
+  width: min(960px, calc(100vw - 40px)); max-width: none;
+  max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px);
+  margin: auto; padding: 0; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.72); border-radius: 20px;
+  background: #f6f9f8; color: #263f37; box-shadow: 0 25px 70px rgba(3,35,26,.3);
+  font-size: 12px; line-height: 1.6;
+}
+.property-review-dialog[open] { display: flex; flex-direction: column; }
+.property-review-dialog::backdrop { background: rgba(5,29,23,.58); backdrop-filter: blur(3px); }
+.property-review-dialog .property-review-header {
+  display: flex; flex: 0 0 auto; align-items: flex-start; justify-content: space-between; gap: 20px;
+  padding: 20px 24px; border: 0;
+  background: radial-gradient(circle at 90% 5%,rgba(112,189,164,.2),transparent 31%),linear-gradient(135deg,#092f26,#10483a); color: #fff;
+}
+.property-review-heading { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.property-review-header-icon { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 46px; border: 1px solid rgba(255,255,255,.15); border-radius: 12px; background: rgba(255,255,255,.08); color: #c2e6d8; }
+.property-review-header-icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.property-review-eyebrow { display: block; color: #a9d8c8; font-size: 8px; font-weight: 800; letter-spacing: .15em; line-height: 1.5; }
+.property-review-dialog .property-review-header h2 { margin: 3px 0 4px; color: #fff; font-family: inherit; font-size: 19px; font-weight: 800; line-height: 1.3; letter-spacing: -.025em; }
+.property-review-dialog .property-review-header p { margin: 0; color: #c4dfd6; font-size: 10.5px; line-height: 1.6; }
+.property-review-dialog [data-review-close] { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; margin: 0; padding: 0; border: 1px solid rgba(255,255,255,.17); border-radius: 10px; background: rgba(255,255,255,.09); color: #dff3ec; cursor: pointer; }
+.property-review-dialog [data-review-close]:hover { background: rgba(255,255,255,.18); }
+.property-review-dialog [data-review-close] svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.property-review-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b7cec3 transparent; padding: 20px 24px; }
+.property-review-card { padding: 20px; border: 1px solid #dce8e3; border-radius: 14px; background: #fff; box-shadow: 0 4px 14px rgba(19,58,46,.035); }
+.property-review-card + .property-review-card { margin-top: 16px; }
+.property-review-card-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.property-review-card-header > div { min-width: 0; }
+.property-review-section { display: block; margin-bottom: 4px; color: #618075; font-size: 8px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.property-review-dialog .property-review-card h3 { margin: 0; color: #163e30; font-size: 14px; font-weight: 800; line-height: 1.5; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.property-review-badge { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; min-height: 24px; padding: 3px 9px; border: 1px solid #eedda4; border-radius: 999px; background: #fff8e5; color: #956611; font-size: 8px; font-weight: 800; letter-spacing: .04em; }
+.property-review-badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.property-review-badge.is-approved { border-color: #c4e6d6; background: #eaf7f0; color: #217252; }
+.property-review-badge.is-rejected { border-color: #f0cbd0; background: #fff0f2; color: #b23a4a; }
+.property-review-dialog .property-review-status { margin: 7px 0 17px; color: #7b8e85; font-size: 9.5px; font-weight: 500; }
+.property-review-change + .property-review-change { margin-top: 20px; }
+.property-review-dialog .property-review-change h4 { margin: 0 0 9px; color: #36574a; font-size: 10.5px; font-weight: 750; }
+.property-review-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.property-review-value { min-width: 0; padding: 14px 16px; border: 1px solid #dfe7e3; border-radius: 11px; background: #f8faf9; }
+.property-review-value.is-proposed { border-color: #cce3d7; background: #f1f8f4; }
+.property-review-value > strong { display: block; margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px solid #e1eae5; color: #7a8c84; font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.property-review-value.is-proposed > strong { border-bottom-color: #d9e9e0; color: #297657; }
+.property-review-dialog .property-review-value pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #425c50; font-family: "Inter", sans-serif; font-size: 11px; font-weight: 400; line-height: 1.85; }
+.property-review-value img { max-width: 100%; max-height: 180px; object-fit: contain; margin: 12px 4px 0 0; border-radius: 9px; }
+.property-review-decision-panel { margin-top: 20px; padding-top: 17px; border-top: 1px solid #e3ece7; }
+.property-review-dialog .property-review-card label { display: block; margin: 0; color: #405b52; font-size: 10px; font-weight: 750; }
+.property-review-dialog .property-review-card textarea { display: block; width: 100%; min-height: 80px; margin: 8px 0 0; padding: 11px 12px; resize: vertical; border: 1px solid #d3e1dc; border-radius: 10px; outline: 0; background: #fff; color: #263f37; font: 400 11px/1.7 "Inter",sans-serif; transition: border-color .15s,box-shadow .15s; }
+.property-review-dialog .property-review-card textarea:focus { border-color: #6dac96; box-shadow: 0 0 0 3px rgba(72,148,120,.12); }
+.property-review-decisions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+.property-review-dialog .property-review-decisions button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; margin: 0; padding: 0 16px; border: 1px solid transparent; border-radius: 10px; font: 750 10.5px/1.4 "Inter",sans-serif; cursor: pointer; transition: background .15s,box-shadow .15s; }
+.property-review-dialog .property-review-decisions .property-review-approve { border-color: #1c654e; background: linear-gradient(135deg,#2b7a66,#1c5f4c); color: #fff; box-shadow: 0 4px 10px rgba(22,84,64,.12); }
+.property-review-approve::before { content: "\2713"; font-size: 13px; }
+.property-review-dialog .property-review-decisions .property-review-approve:hover { background: #195c47; }
+.property-review-dialog .property-review-decisions .property-review-reject { border-color: #edcbd0; background: #fff7f8; color: #b23a4a; }
+.property-review-reject::before { content: "\00d7"; font-size: 15px; font-weight: 500; }
+.property-review-dialog .property-review-decisions .property-review-reject:hover { background: #ffedef; }
+.property-review-dialog button:disabled { opacity: .55; cursor: wait; }
+.property-review-dialog button:focus-visible, .property-request-history button:focus-visible { outline: 3px solid #79b99e; outline-offset: 3px; }
+.property-review-note-panel { margin-top: 18px; padding: 14px 16px; border: 1px solid #dbe7e0; border-left: 3px solid #4e9277; border-radius: 10px; background: #f7faf8; }
+.property-review-note-panel > strong { color: #365b48; font-size: 10px; font-weight: 800; }
+.property-review-dialog .property-review-note { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #506b5d; font: 400 11px/1.8 "Inter",sans-serif; }
+.property-review-dialog .property-review-error { margin: 10px 0 0; color: #b23a4a; white-space: pre-wrap; font-size: 10px; }
+.property-review-error:empty { display: none; }
+.ho-topbar .property-pending-updates-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 13px; border: 1px solid #cce0d6; border-radius: 10px; background: #edf6f1; color: #205e49; font: 750 10.5px/1.4 "Inter",sans-serif; white-space: nowrap; cursor: pointer; }
+.ho-topbar .property-pending-updates-button:hover { background: #e0f0e7; border-color: #a9cbb9; }
+.ho-topbar .property-pending-updates-button:focus-visible { outline: 3px solid #79b99e; outline-offset: 3px; }
+.property-pending-updates-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 620px) {
+  .property-review-dialog { width: calc(100vw - 20px); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); border-radius: 15px; }
+  .property-review-dialog .property-review-header { padding: 16px; gap: 12px; }
+  .property-review-header-icon { display: none; }
+  .property-review-dialog .property-review-header h2 { font-size: 17px; }
+  .property-review-dialog .property-review-header p { font-size: 10px; }
+  .property-review-body { padding: 12px; }
+  .property-review-card { padding: 14px; }
+  .property-review-card-header { align-items: flex-start; gap: 10px; }
+  .property-review-dialog .property-review-card h3 { font-size: 12px; }
+  .property-review-columns { grid-template-columns: 1fr; gap: 10px; }
+  .property-review-value { padding: 12px; }
+  .property-review-dialog .property-review-value pre { font-size: 11px; }
+  .property-review-decisions button { flex: 1; }
+}

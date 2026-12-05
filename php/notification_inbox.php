@@ -48,7 +48,7 @@ if (!$authenticated) {
 if (!NotificationAvailable($pdo)) notificationResponse(503, ['success'=>false, 'message'=>'Notifications are temporarily unavailable.']);
 try {
     if ($open) {
-        [$where, $params] = NotificationScope($role, $id, $propertyId);
+        [$where, $params] = NotificationScope($role, $id, $propertyId, PropertyApprovalAvailable($pdo));
         $query = $pdo->prepare("SELECT * FROM app_notifications WHERE $where AND notification_id=? LIMIT 1");
         $query->execute([...$params, (int)$open]);
         $item = $query->fetch(PDO::FETCH_ASSOC);

@@ -78,6 +78,10 @@ function bookingTouristWriteManifest(PDO $pdo, int $bookingId, int $touristId, a
         if (!$editing && $exists) throw new RuntimeException('Tourists already submitted for this booking. Refresh the page and use Edit Tourist if editing is still available.');
         if ($editing && !$adminWalkin && !bookingTouristCanEdit($booking)) throw new RuntimeException('Editing is closed. Tourist lists can only be edited until three days before the booking date (Manila time).');
 
+        /* TOURIST REGISTRATION: SAVE THE BOOKING MANIFEST
+         * Require an entry for every guest and save their personal details.
+         * The selected table stores either tour passengers or hotel guests.
+         */
         $pax = (int)$booking['allowed_pax'];
         if ($pax <= 0 || count($rows) !== $pax) throw new RuntimeException("Complete all {$pax} tourist entries before saving.");
         $rows = bookingTouristAssignBoats($rows, $boatNumbers, (string)$booking['booking_type'], $pax);
@@ -85,6 +89,7 @@ function bookingTouristWriteManifest(PDO $pdo, int $bookingId, int $touristId, a
             $delete = $pdo->prepare("DELETE FROM {$table} WHERE booking_id = ?");
             $delete->execute([$bookingId]);
         }
+        // Save each tourist's details against the booking using a prepared query.
         $columns = ['full_name', 'gender', 'age', 'address', 'country', 'region', 'province', 'city', 'barangay', 'postal_code', 'street', 'residence', 'phone_number', 'boat_number'];
         $insert = $pdo->prepare("INSERT INTO {$table} (booking_id, " . implode(', ', $columns) . ') VALUES (' . implode(', ', array_fill(0, 15, '?')) . ')');
         foreach ($rows as $row) {
@@ -92,6 +97,7 @@ function bookingTouristWriteManifest(PDO $pdo, int $bookingId, int $touristId, a
             foreach ($columns as $column) $values[] = $row[$column];
             $insert->execute($values);
         }
+        // Commit the complete list together after all tourist entries are saved.
         $pdo->commit();
     } catch (Throwable $error) {
         if ($pdo->inTransaction()) $pdo->rollBack();

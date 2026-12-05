@@ -1492,6 +1492,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['id'
                 throw new Exception("Invalid action."); 
         }
 
+        /* BOOKING STATUS MANAGEMENT
+         * Save the status, completion state, and note from the validated action.
+         * Match the previous state to detect concurrent booking updates.
+         */
         $stmt = $pdo->prepare("UPDATE bookings SET status=:status, is_complete=:is_complete, dec_can_note=:dec_can_note, updated_at=NOW()
             WHERE booking_id=:id AND LOWER(status)=:old_status AND LOWER(is_complete)=:old_complete");
         $stmt->execute([
@@ -1502,6 +1506,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['id'
             ':old_status' => $currentStatus,
             ':old_complete' => $currentCompletion,
         ]);
+        // Commit only when exactly one booking matched the expected state.
         if ($stmt->rowCount() !== 1) throw new RuntimeException('The booking changed before this action completed. Refresh and try again.');
         $pdo->commit();
         $actionLabels = [
@@ -1821,7 +1826,7 @@ foreach ($params as $key => $val) {
 }
 $stmt->execute();
 $bookings = $stmt->fetchAll(PDO::FETCH_ASSOC);
-if ($focusedBookingId > 0 && $activeTab === 'all' && $search_q === '') {
+if ($focusedBookingId > 0 && in_array($activeTab, ['all', 'accepted'], true) && $search_q === '') {
     $alreadyLoaded = false;
     foreach ($bookings as $booking) {
         if ((int)$booking['booking_id'] === $focusedBookingId) {
@@ -1830,7 +1835,8 @@ if ($focusedBookingId > 0 && $activeTab === 'all' && $search_q === '') {
         }
     }
     if (!$alreadyLoaded) {
-        $focusedBookingStmt = $pdo->prepare($bookingSelectSql . ' WHERE b.booking_id = :focused_booking_id AND ' . WalkinBookingVisibleSql('b') . ' LIMIT 1');
+        $focusedStatusSql = $activeTab === 'accepted' ? " AND b.status = 'accepted' AND b.is_complete = 'uncomplete'" : '';
+        $focusedBookingStmt = $pdo->prepare($bookingSelectSql . ' WHERE b.booking_id = :focused_booking_id AND ' . WalkinBookingVisibleSql('b') . $focusedStatusSql . ' LIMIT 1');
         $focusedBookingStmt->execute([':focused_booking_id' => $focusedBookingId]);
         $focusedBooking = $focusedBookingStmt->fetch(PDO::FETCH_ASSOC);
         if ($focusedBooking) $bookings[] = $focusedBooking;
@@ -7362,7 +7368,7 @@ if (focusedBookingId && /^\d+$/.test(focusedBookingId)) {
   focusUrl.searchParams.delete('focus_booking');
   history.replaceState(history.state, '', focusUrl.href);
 
-  const bookingRow = Array.from(document.querySelectorAll('#all .booking-row'))
+  const bookingRow = Array.from(document.querySelectorAll('.tab-page.active .booking-row'))
     .find(row => row.dataset.bookingId === focusedBookingId);
   if (bookingRow) {
     requestAnimationFrame(() => {
